@@ -6,9 +6,9 @@ A six-page Streamlit application for exploring Indian vehicle sales, forecasting
 
 The original AutoDemand AI project is maintained in [deepika-debug905/AutoDemand-AI](https://github.com/deepika-debug905/AutoDemand-AI). This handoff includes a recorded walkthrough, poster, setup guide and dashboard checks.
 
-**[Watch the 51-second dashboard walkthrough](docs/media/autodemand-walkthrough.mp4)** · [Run locally](#run-locally) · [Explore the dashboard](#explore-the-dashboard) · [Rebuild the pipeline](#rebuild-the-pipeline) · [Hosting](#hosting)
+**[Open the live dashboard](https://autodemand-ai-vehicle-analytics.streamlit.app/) · [Watch the dashboard walkthrough](docs/media/autodemand-walkthrough.mp4)** · [Run locally](#run-locally) · [Explore the dashboard](#explore-the-dashboard) · [Rebuild the pipeline](#rebuild-the-pipeline) · [Hosting](#hosting)
 
-The captioned MP4 records the running app at 1440 × 900. It visits every page, opens the sales and forecast tables, and scrolls through the inventory detail and business recommendations. Open the file or download it to play locally. The recording is available offline.
+The MP4 records the redesigned dashboard at 1440 × 950. It switches the monthly chart from units to revenue, visits all six pages, and shows the forecast and inventory detail. Open the file or download it to play locally.
 
 ## Run locally
 
@@ -37,7 +37,7 @@ Open [the local dashboard](http://127.0.0.1:8501). With the default filters, the
 
 | Page | Try this | What to look for |
 |---|---|---|
-| [Overview](screenshots/dashboard.png) | Narrow the date range or select a state in the sidebar. | The order count, units, revenue and rankings recalculate for the selected sales. |
+| [Overview](screenshots/dashboard.png) | Open **Sales filters** to narrow the date range or select a state. Switch **Monthly performance** between units and revenue. | The order count, units, revenue and rankings recalculate for the selected sales. |
 | [Sales Analysis](screenshots/sales_analysis.png) | Compare the monthly trend with the yearly comparison table. | The table reports units, revenue in crore and year-over-year revenue growth. |
 | [Vehicle Analysis](screenshots/vehicle_analysis.png) | Compare categories, then expand the top models table. | A high-volume model can rank differently when measured by revenue or average price. |
 | [Demand Forecasting](screenshots/forecasting.png) | Expand the six-month forecast and select a vehicle model below it. | The overall section reads the saved evaluation. The vehicle section rebuilds its monthly series and evaluates all three methods on demand. |

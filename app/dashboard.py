@@ -1,87 +1,80 @@
-"""Home / overview dashboard page."""
+"""Vehicle sales overview with interactive demand and revenue comparisons."""
 
+from html import escape
+
+import altair as alt
 import pandas as pd
 import streamlit as st
 
 from common import kpi_row
+from interface import page_header
 
 CRORE = 1e7
 
 
-def _monthly_units(filtered: pd.DataFrame) -> pd.DataFrame:
-    monthly = (
-        filtered.groupby("Order_Month_Key", as_index=False)
-        .agg(Units=("Quantity_Sold", "sum"))
-        .rename(columns={"Order_Month_Key": "Month"})
-        .sort_values("Month")
+def monthly_trend(sales: pd.DataFrame) -> None:
+    st.subheader("Monthly performance")
+    measure = st.segmented_control(
+        "Chart measure", ["Units sold", "Revenue"], default="Units sold",
+        selection_mode="single", label_visibility="collapsed",
     )
-    return monthly
-
-
-def _monthly_revenue(filtered: pd.DataFrame) -> pd.DataFrame:
-    monthly = (
-        filtered.groupby("Order_Month_Key", as_index=False)
-        .agg(Revenue_Crore=("Total_Sales", lambda s: s.sum() / CRORE))
-        .rename(columns={"Order_Month_Key": "Month"})
-        .sort_values("Month")
+    monthly = sales.groupby("Order_Month_Key", as_index=False).agg(
+        Units=("Quantity_Sold", "sum"), Revenue=("Total_Sales", "sum")
     )
-    return monthly
-
-
-def _yearly(filtered: pd.DataFrame) -> pd.DataFrame:
-    yearly = (
-        filtered.groupby("Order_Year", as_index=False)
-        .agg(Units=("Quantity_Sold", "sum"), Revenue_Crore=("Total_Sales", lambda s: s.sum() / CRORE))
-        .sort_values("Order_Year")
+    monthly["Month"] = pd.to_datetime(monthly["Order_Month_Key"])
+    monthly["Revenue"] /= CRORE
+    field, unit = ("Revenue", "₹ crore") if measure == "Revenue" else ("Units", "Vehicles")
+    base = alt.Chart(monthly).encode(
+        x=alt.X("Month:T", axis=alt.Axis(title=None, format="%b %y", tickCount=5, grid=False)),
+        y=alt.Y(f"{field}:Q", axis=alt.Axis(title=unit, tickCount=4)),
+        tooltip=[alt.Tooltip("Month:T", format="%B %Y"), alt.Tooltip(f"{field}:Q", title=unit, format=",.2f" if field == "Revenue" else ",d")],
     )
-    yearly["Year"] = yearly["Order_Year"].astype(str)
-    return yearly
+    area = base.mark_area(color=alt.Gradient(
+        gradient="linear", x1=0, x2=0, y1=0, y2=1,
+        stops=[alt.GradientStop(offset=0, color="#a8d5b5"), alt.GradientStop(offset=1, color="#f5f9ef")],
+    ))
+    line = base.mark_line(color="#21664f", strokeWidth=2.8, point=len(monthly) == 1)
+    st.altair_chart((area + line).properties(height=245), width="stretch")
 
 
-def _top_brands(filtered: pd.DataFrame) -> pd.DataFrame:
-    return (
-        filtered.groupby("Brand", as_index=False)
-        .agg(Revenue_Crore=("Total_Sales", lambda s: s.sum() / CRORE), Units=("Quantity_Sold", "sum"))
-        .sort_values("Revenue_Crore", ascending=False)
-        .head(10)
-    )
-
-
-def _top_states(filtered: pd.DataFrame) -> pd.DataFrame:
-    return (
-        filtered.groupby("State", as_index=False)
-        .agg(Revenue_Crore=("Total_Sales", lambda s: s.sum() / CRORE), Units=("Quantity_Sold", "sum"))
-        .sort_values("Revenue_Crore", ascending=False)
-        .head(10)
-    )
+def brand_ranking(sales: pd.DataFrame) -> None:
+    st.subheader("Leading brands")
+    st.caption("Top six by revenue · ₹ crore")
+    values = sales.groupby("Brand")["Total_Sales"].sum().nlargest(6) / CRORE
+    peak = values.max()
+    rows = []
+    for brand, revenue in values.items():
+        width = 100 * revenue / peak if peak > 0 else 0
+        rows.append(
+            f'<li><div class="ad-rankline"><span>{escape(str(brand))}</span>'
+            f'<b>{revenue:,.2f}</b></div><div class="ad-track" aria-hidden="true">'
+            f'<span style="width:{width:.2f}%"></span></div></li>'
+        )
+    st.html('<ol class="ad-ranking">' + ''.join(rows) + '</ol>')
+    with st.expander("All brands"):
+        st.dataframe((sales.groupby("Brand")["Total_Sales"].sum() / CRORE).sort_values(ascending=False).rename("Revenue (₹ crore)"), width="stretch")
 
 
 def dashboard_page(filtered: pd.DataFrame) -> None:
-    st.title("Vehicle Sales Analytics")
-    st.caption("Synthetic Indian vehicle sales dataset, 2021-2025. For learning and portfolio demonstration only.")
-
+    page_header("Market overview", "Vehicle sales and demand across India’s synthetic market.", overview=True)
     if filtered.empty:
-        st.warning("No data matches the selected filters.")
+        st.warning("No sales match this selection. Open Sales filters and broaden the date range or clear a selection.")
         return
 
     kpi_row(filtered)
-    st.divider()
+    trends, brands = st.columns([1.65, 1], gap="medium")
+    with trends.container(border=True, key="trend_panel"):
+        monthly_trend(filtered)
+    with brands.container(border=True, key="brand_panel"):
+        brand_ranking(filtered)
 
-    col1, col2 = st.columns(2)
-    with col1:
-        st.subheader("Monthly Units Sold")
-        st.line_chart(_monthly_units(filtered), x="Month", y="Units")
-    with col2:
-        st.subheader("Monthly Revenue")
-        st.bar_chart(_monthly_revenue(filtered), x="Month", y="Revenue_Crore")
-
-    col3, col4 = st.columns(2)
-    with col3:
-        st.subheader("Yearly Revenue")
-        st.bar_chart(_yearly(filtered), x="Year", y="Revenue_Crore")
-    with col4:
-        st.subheader("Top Brands by Revenue")
-        st.bar_chart(_top_brands(filtered), x="Brand", y="Revenue_Crore")
-
-    st.subheader("Top States by Revenue")
-    st.bar_chart(_top_states(filtered), x="State", y="Revenue_Crore")
+    yearly, states = st.columns(2)
+    with yearly.container(border=True):
+        st.subheader("Yearly revenue")
+        revenue = filtered.groupby("Order_Year")["Total_Sales"].sum() / CRORE
+        revenue.index = revenue.index.astype(str)
+        st.bar_chart(revenue.rename("₹ crore"), color="#39745c", height=230)
+    with states.container(border=True):
+        st.subheader("Top states by revenue")
+        revenue = filtered.groupby("State")["Total_Sales"].sum().nlargest(10) / CRORE
+        st.bar_chart(revenue.rename("₹ crore"), horizontal=True, sort=False, color="#6e8451", height=230)

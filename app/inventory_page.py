@@ -3,19 +3,21 @@
 import pandas as pd
 import streamlit as st
 
+from interface import page_header
+
 
 def _filtered_inventory(inv: pd.DataFrame) -> pd.DataFrame:
     st.subheader("Inventory Filters")
     col1, col2, col3 = st.columns(3)
 
     statuses = sorted(inv["Status"].unique().tolist())
-    selected_status = col1.multiselect("Status", statuses, default=statuses)
+    selected_status = col1.multiselect("Status", statuses, placeholder="All statuses")
 
     vehicle_types = sorted(inv["Vehicle_Type"].unique().tolist())
-    selected_type = col2.multiselect("Vehicle Type", vehicle_types, default=vehicle_types)
+    selected_type = col2.multiselect("Vehicle Type", vehicle_types, placeholder="All vehicle types")
 
     states = sorted(inv["State"].unique().tolist())
-    selected_state = col3.multiselect("State", states, default=states)
+    selected_state = col3.multiselect("State", states, placeholder="All states")
 
     filtered = inv.copy()
     if selected_status:
@@ -28,8 +30,7 @@ def _filtered_inventory(inv: pd.DataFrame) -> pd.DataFrame:
 
 
 def inventory_page(inv: pd.DataFrame) -> None:
-    st.title("Inventory Analytics")
-    st.caption("Simulated inventory snapshot as of 2025-12-31. Demand-based reorder metrics are explained in the report.")
+    page_header("Inventory Analytics", "Simulated stock positions as of 31 December 2025.")
 
     if inv.empty:
         st.warning("Inventory snapshot not found.")

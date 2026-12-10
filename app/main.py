@@ -2,7 +2,6 @@
 
 from pathlib import Path
 
-import pandas as pd
 import streamlit as st
 
 # Add project root to Python path so app modules can find src/ scripts.
@@ -13,6 +12,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from common import load_inventory, load_sales, sidebar_filters
+from interface import apply_style, brand
 from dashboard import dashboard_page
 from forecast_page import forecast_page
 from insights_page import insights_page
@@ -22,10 +22,10 @@ from vehicle_page import vehicle_page
 
 
 st.set_page_config(
-    page_title="Vehicle Sales Analytics",
+    page_title="AutoDemand AI · Vehicle Analytics",
     page_icon="🚗",
     layout="wide",
-    initial_sidebar_state="expanded",
+    initial_sidebar_state="auto",
 )
 
 
@@ -40,16 +40,21 @@ PAGES = {
 
 
 def main() -> None:
-    sales = load_sales()
-    inventory = load_inventory()
+    apply_style()
+    try:
+        sales = load_sales()
+        inventory = load_inventory()
+    except (FileNotFoundError, ValueError) as error:
+        st.error(f"Dashboard data could not be loaded. Restore the processed CSV files and reload. {error}")
+        return
 
     with st.sidebar:
-        st.title("Vehicle Sales Analytics")
-        st.caption("Synthetic Indian vehicle sales, 2021-2025")
+        brand()
         st.divider()
-        page_name = st.radio("Navigation", list(PAGES.keys()))
+        page_name = st.radio("Workspace", list(PAGES), format_func=lambda name: "Overview" if name == "Home / Overview Dashboard" else name)
         st.divider()
-        filtered = sidebar_filters(sales)
+        with st.expander("Sales filters", expanded=False):
+            filtered = sidebar_filters(sales)
 
     page = PAGES[page_name]
 

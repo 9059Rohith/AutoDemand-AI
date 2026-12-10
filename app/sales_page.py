@@ -3,6 +3,8 @@
 import pandas as pd
 import streamlit as st
 
+from interface import page_header
+
 from common import inr_crore
 
 CRORE = 1e7
@@ -46,11 +48,10 @@ def _region_revenue(filtered: pd.DataFrame) -> pd.DataFrame:
 
 
 def sales_page(filtered: pd.DataFrame) -> None:
-    st.title("Sales Analysis")
-    st.caption("Monthly, yearly, state, and region-level sales performance.")
+    page_header("Sales Analysis", "Monthly sales, yearly growth and revenue across states.")
 
     if filtered.empty:
-        st.warning("No data matches the selected filters.")
+        st.warning("No sales match this selection. Open Sales filters and broaden the date range or clear a selection.")
         return
 
     monthly = _monthly(filtered)

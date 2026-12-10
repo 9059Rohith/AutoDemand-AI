@@ -69,11 +69,9 @@ def empty_filtered(df: pd.DataFrame) -> bool:
 
 
 def sidebar_filters(df: pd.DataFrame) -> pd.DataFrame:
-    st.sidebar.header("Data Filters")
-
     min_date = df["Order_Date"].min().date()
     max_date = df["Order_Date"].max().date()
-    date_range = st.sidebar.date_input(
+    date_range = st.date_input(
         "Order date range",
         value=(min_date, max_date),
         min_value=min_date,
@@ -82,7 +80,7 @@ def sidebar_filters(df: pd.DataFrame) -> pd.DataFrame:
 
     def multiselect_filter(column: str) -> list:
         options = sorted(df[column].dropna().unique().tolist())
-        return st.sidebar.multiselect(column.replace("_", " "), options, default=options)
+        return st.multiselect(column.replace("_", " "), options, placeholder="All values")
 
     filters = {
         "Vehicle_Type": multiselect_filter("Vehicle_Type"),
@@ -94,7 +92,7 @@ def sidebar_filters(df: pd.DataFrame) -> pd.DataFrame:
         "State": multiselect_filter("State"),
     }
 
-    promotion = st.sidebar.selectbox("Promotion", ["All", "Yes", "No"])
+    promotion = st.selectbox("Promotion", ["All", "Yes", "No"])
     filters["Promotion"] = [] if promotion == "All" else [promotion]
 
     filtered = df.copy()
@@ -115,11 +113,13 @@ def kpi_row(df: pd.DataFrame) -> None:
     total_orders = len(df)
     total_models = df["Vehicle_ID"].nunique()
 
-    cols = st.columns(4)
-    cols[0].metric("Total Sales Revenue", inr_crore(total_revenue))
-    cols[1].metric("Total Vehicles Sold", f"{total_units:,}")
-    cols[2].metric("Total Orders", f"{total_orders:,}")
-    cols[3].metric("Vehicle Models", f"{total_models:,}")
+    monthly = df.groupby("Order_Month_Key", sort=True)
+    with st.container(key="kpi_grid"):
+        cols = st.columns(4)
+    cols[0].metric("Total Sales Revenue", inr_crore(total_revenue), chart_data=monthly["Total_Sales"].sum().tolist(), chart_type="area")
+    cols[1].metric("Total Vehicles Sold", f"{total_units:,}", chart_data=monthly["Quantity_Sold"].sum().tolist(), chart_type="bar")
+    cols[2].metric("Total Orders", f"{total_orders:,}", chart_data=monthly.size().tolist(), chart_type="line")
+    cols[3].metric("Vehicle Models", f"{total_models:,}", chart_data=monthly["Vehicle_ID"].nunique().tolist(), chart_type="line")
 
 
 def line_ready(df: pd.DataFrame, x: str, y: str) -> pd.DataFrame:

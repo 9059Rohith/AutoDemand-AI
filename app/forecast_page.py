@@ -3,6 +3,8 @@
 import pandas as pd
 import streamlit as st
 
+from interface import page_header
+
 from common import load_csv_report, load_monthly_demand, load_sales
 import forecasting as fc
 
@@ -95,8 +97,7 @@ def _vehicle_forecast_section(sales: pd.DataFrame) -> None:
 
 
 def forecast_page() -> None:
-    st.title("Demand Forecasting")
-    st.caption("Monthly demand is forecast using calendar features only. The latest 12 months are used for backtesting.")
+    page_header("Demand Forecasting", "Monthly demand forecasts with a 12-month backtest.")
 
     sales = load_sales()
     _overall_forecast_section()

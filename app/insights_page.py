@@ -5,6 +5,8 @@ import calendar
 import pandas as pd
 import streamlit as st
 
+from interface import page_header
+
 CRORE = 1e7
 
 
@@ -97,11 +99,10 @@ def _recommendations(filtered: pd.DataFrame, inventory: pd.DataFrame) -> list[st
 
 
 def insights_page(filtered: pd.DataFrame, inventory: pd.DataFrame) -> None:
-    st.title("Business Insights")
-    st.caption("Data-supported summaries and recommendations from the synthetic vehicle sales dataset.")
+    page_header("Business Insights", "Sales leaders, seasonal patterns and inventory priorities.")
 
     if filtered.empty:
-        st.warning("No data matches the selected filters.")
+        st.warning("No sales match this selection. Open Sales filters and broaden the date range or clear a selection.")
         return
 
     st.subheader("Top-Selling Vehicles")

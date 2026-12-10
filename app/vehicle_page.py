@@ -3,6 +3,8 @@
 import pandas as pd
 import streamlit as st
 
+from interface import page_header
+
 CRORE = 1e7
 LAKH = 1e5
 
@@ -50,11 +52,10 @@ def _avg_price_by_category(filtered: pd.DataFrame) -> pd.DataFrame:
 
 
 def vehicle_page(filtered: pd.DataFrame) -> None:
-    st.title("Vehicle Analysis")
-    st.caption("Two-wheeler vs four-wheeler, brand, model, and fuel-type analysis.")
+    page_header("Vehicle Analysis", "Compare models, manufacturers and fuel types.")
 
     if filtered.empty:
-        st.warning("No data matches the selected filters.")
+        st.warning("No sales match this selection. Open Sales filters and broaden the date range or clear a selection.")
         return
 
     breakdown = _category_breakdown(filtered)

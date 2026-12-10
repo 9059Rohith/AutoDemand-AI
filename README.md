@@ -6,7 +6,7 @@ A six-page Streamlit application for exploring Indian vehicle sales, forecasting
 
 The original AutoDemand AI project is maintained in [deepika-debug905/AutoDemand-AI](https://github.com/deepika-debug905/AutoDemand-AI). This handoff includes a recorded walkthrough, poster, setup guide and dashboard checks.
 
-**[Open the live dashboard](https://autodemand-ai-vehicle-analytics.streamlit.app/?embed=true) · [Watch the dashboard walkthrough](docs/media/autodemand-walkthrough.mp4)** · [Run locally](#run-locally) · [Explore the dashboard](#explore-the-dashboard) · [Rebuild the pipeline](#rebuild-the-pipeline) · [Hosting](#hosting)
+**[Open the live dashboard](https://autodemand-vehicle-dashboard.vercel.app/) · [Watch the dashboard walkthrough](docs/media/autodemand-walkthrough.mp4)** · [Run locally](#run-locally) · [Explore the dashboard](#explore-the-dashboard) · [Rebuild the pipeline](#rebuild-the-pipeline) · [Hosting](#hosting)
 
 The MP4 records the redesigned dashboard at 1440 × 950. It switches the monthly chart from units to revenue, visits all six pages, and shows the forecast and inventory detail. Open the file or download it to play locally.
 
